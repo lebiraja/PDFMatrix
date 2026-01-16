@@ -10,14 +10,24 @@ import PdfPageNumbers from './components/PdfPageNumbers';
 import PdfWatermark from './components/PdfWatermark';
 import PdfResize from './components/PdfResize';
 import PdfReorder from './components/PdfReorder';
+// New conversion components
+import WordToPdf from './components/WordToPdf';
+import ExcelToPdf from './components/ExcelToPdf';
+import PowerPointToPdf from './components/PowerPointToPdf';
+import HtmlToPdf from './components/HtmlToPdf';
+import PdfToWord from './components/PdfToWord';
+import PdfToExcel from './components/PdfToExcel';
+import PdfToPowerPoint from './components/PdfToPowerPoint';
+import PdfToPdfA from './components/PdfToPdfA';
 
-type TabType = 'merger' | 'splitter' | 'compressor' | 'rotation' | 'pdfToImages' | 'imagesToPdf' | 'pageNumbers' | 'watermark' | 'resize' | 'reorder';
+type TabType = 'merger' | 'splitter' | 'compressor' | 'rotation' | 'pdfToImages' | 'imagesToPdf' | 'pageNumbers' | 'watermark' | 'resize' | 'reorder' | 'wordToPdf' | 'excelToPdf' | 'pptToPdf' | 'htmlToPdf' | 'pdfToWord' | 'pdfToExcel' | 'pdfToPpt' | 'pdfToPdfA';
 
 interface MenuItem {
   id: TabType;
   label: string;
   icon: string;
   description: string;
+  category?: string;
 }
 
 function App() {
@@ -25,16 +35,28 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const menuItems: MenuItem[] = [
-    { id: 'merger', label: 'Merge PDF', icon: '📄', description: 'Combine multiple PDFs' },
-    { id: 'splitter', label: 'Split PDF', icon: '✂️', description: 'Split PDF into parts' },
-    { id: 'compressor', label: 'Compress PDF', icon: '🗜️', description: 'Reduce file size' },
-    { id: 'rotation', label: 'Rotate Pages', icon: '🔄', description: 'Rotate PDF pages' },
-    { id: 'pdfToImages', label: 'PDF to Images', icon: '🖼️', description: 'Convert to images' },
-    { id: 'imagesToPdf', label: 'Images to PDF', icon: '📸', description: 'Create PDF from images' },
-    { id: 'pageNumbers', label: 'Page Numbers', icon: '🔢', description: 'Add page numbers' },
-    { id: 'watermark', label: 'Watermark', icon: '💧', description: 'Add watermarks' },
-    { id: 'resize', label: 'Resize Pages', icon: '📐', description: 'Change page size' },
-    { id: 'reorder', label: 'Reorder Pages', icon: '🔀', description: 'Rearrange pages' },
+    // Organize PDF
+    { id: 'merger', label: 'Merge PDF', icon: '📄', description: 'Combine multiple PDFs', category: 'Organize' },
+    { id: 'splitter', label: 'Split PDF', icon: '✂️', description: 'Split PDF into parts', category: 'Organize' },
+    { id: 'compressor', label: 'Compress PDF', icon: '🗜️', description: 'Reduce file size', category: 'Organize' },
+    { id: 'rotation', label: 'Rotate Pages', icon: '🔄', description: 'Rotate PDF pages', category: 'Organize' },
+    { id: 'reorder', label: 'Reorder Pages', icon: '🔀', description: 'Rearrange pages', category: 'Organize' },
+    { id: 'resize', label: 'Resize Pages', icon: '📐', description: 'Change page size', category: 'Organize' },
+    // Convert TO PDF
+    { id: 'imagesToPdf', label: 'Images to PDF', icon: '📸', description: 'Create PDF from images', category: 'Convert to PDF' },
+    { id: 'wordToPdf', label: 'Word to PDF', icon: '📝', description: 'DOCX to PDF', category: 'Convert to PDF' },
+    { id: 'excelToPdf', label: 'Excel to PDF', icon: '📊', description: 'XLSX to PDF', category: 'Convert to PDF' },
+    { id: 'pptToPdf', label: 'PowerPoint to PDF', icon: '📽️', description: 'PPTX to PDF', category: 'Convert to PDF' },
+    { id: 'htmlToPdf', label: 'HTML to PDF', icon: '🌐', description: 'Web page to PDF', category: 'Convert to PDF' },
+    // Convert FROM PDF
+    { id: 'pdfToImages', label: 'PDF to Images', icon: '🖼️', description: 'Convert to images', category: 'Convert from PDF' },
+    { id: 'pdfToWord', label: 'PDF to Word', icon: '📄', description: 'PDF to DOCX', category: 'Convert from PDF' },
+    { id: 'pdfToExcel', label: 'PDF to Excel', icon: '📊', description: 'PDF to XLSX', category: 'Convert from PDF' },
+    { id: 'pdfToPpt', label: 'PDF to PowerPoint', icon: '📽️', description: 'PDF to PPTX', category: 'Convert from PDF' },
+    { id: 'pdfToPdfA', label: 'PDF to PDF/A', icon: '🏛️', description: 'Archival format', category: 'Convert from PDF' },
+    // Edit PDF
+    { id: 'pageNumbers', label: 'Page Numbers', icon: '🔢', description: 'Add page numbers', category: 'Edit' },
+    { id: 'watermark', label: 'Watermark', icon: '💧', description: 'Add watermarks', category: 'Edit' },
   ];
 
   const currentTool = menuItems.find(item => item.id === activeTab);
@@ -71,49 +93,54 @@ function App() {
 
         {/* Navigation Menu */}
         <nav className="flex-1 overflow-y-auto py-4 px-3 scrollbar-thin scrollbar-thumb-green-500/20 scrollbar-track-transparent">
-          <div className="space-y-1">
-            {menuItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setSidebarOpen(false);
-                }}
-                className={`
-                  w-full text-left px-4 py-3 rounded-xl
-                  transition-all duration-200
-                  group relative overflow-hidden
-                  ${activeTab === item.id
-                    ? 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/50 shadow-lg shadow-green-500/20'
-                    : 'hover:bg-gray-800/50 border border-transparent'
-                  }
-                `}
-              >
-                <div className="flex items-center gap-3 relative z-10">
-                  <span className={`
-                    text-2xl transition-transform duration-200
-                    ${activeTab === item.id ? 'scale-110' : 'group-hover:scale-110'}
-                  `}>
-                    {item.icon}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className={`
-                      font-semibold text-sm truncate
-                      ${activeTab === item.id ? 'text-green-400' : 'text-gray-300 group-hover:text-green-400'}
-                    `}>
-                      {item.label}
-                    </p>
-                    <p className="text-xs text-gray-500 truncate">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-                {activeTab === item.id && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-transparent animate-pulse" />
-                )}
-              </button>
-            ))}
-          </div>
+          {/* Group menu items by category */}
+          {['Organize', 'Convert to PDF', 'Convert from PDF', 'Edit'].map((category) => (
+            <div key={category} className="mb-4">
+              <h3 className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                {category}
+              </h3>
+              <div className="space-y-1">
+                {menuItems.filter(item => item.category === category).map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`
+                      w-full text-left px-4 py-2.5 rounded-xl
+                      transition-all duration-200
+                      group relative overflow-hidden
+                      ${activeTab === item.id
+                        ? 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/50 shadow-lg shadow-green-500/20'
+                        : 'hover:bg-gray-800/50 border border-transparent'
+                      }
+                    `}
+                  >
+                    <div className="flex items-center gap-3 relative z-10">
+                      <span className={`
+                        text-xl transition-transform duration-200
+                        ${activeTab === item.id ? 'scale-110' : 'group-hover:scale-110'}
+                      `}>
+                        {item.icon}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className={`
+                          font-semibold text-sm truncate
+                          ${activeTab === item.id ? 'text-green-400' : 'text-gray-300 group-hover:text-green-400'}
+                        `}>
+                          {item.label}
+                        </p>
+                      </div>
+                    </div>
+                    {activeTab === item.id && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-transparent animate-pulse" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </nav>
 
         {/* Footer */}
@@ -174,16 +201,28 @@ function App() {
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-950 via-black to-gray-900">
           <div className="min-h-full">
+            {/* Organize PDF */}
             {activeTab === 'merger' && <PdfMerger />}
             {activeTab === 'splitter' && <PdfSplitter />}
             {activeTab === 'compressor' && <PdfCompressor />}
             {activeTab === 'rotation' && <PdfRotation />}
-            {activeTab === 'pdfToImages' && <PdfToImages />}
+            {activeTab === 'reorder' && <PdfReorder />}
+            {activeTab === 'resize' && <PdfResize />}
+            {/* Convert TO PDF */}
             {activeTab === 'imagesToPdf' && <ImagesToPdf />}
+            {activeTab === 'wordToPdf' && <WordToPdf />}
+            {activeTab === 'excelToPdf' && <ExcelToPdf />}
+            {activeTab === 'pptToPdf' && <PowerPointToPdf />}
+            {activeTab === 'htmlToPdf' && <HtmlToPdf />}
+            {/* Convert FROM PDF */}
+            {activeTab === 'pdfToImages' && <PdfToImages />}
+            {activeTab === 'pdfToWord' && <PdfToWord />}
+            {activeTab === 'pdfToExcel' && <PdfToExcel />}
+            {activeTab === 'pdfToPpt' && <PdfToPowerPoint />}
+            {activeTab === 'pdfToPdfA' && <PdfToPdfA />}
+            {/* Edit PDF */}
             {activeTab === 'pageNumbers' && <PdfPageNumbers />}
             {activeTab === 'watermark' && <PdfWatermark />}
-            {activeTab === 'resize' && <PdfResize />}
-            {activeTab === 'reorder' && <PdfReorder />}
           </div>
         </div>
       </main>
